@@ -4,6 +4,9 @@ from fastapi import APIRouter, HTTPException, Query
 
 from backend.config import get_settings
 from backend.models.schemas import Detection, DetectionRunResponse, DetectionStats, EventListResponse, HealthResponse, IngestResponse, SecurityEventCreate
+from backend.agents.types import InvestigationReport, AgentFinding
+from backend.services.investigation_service import InvestigationOrchestrator
+from uuid import UUID
 from backend.detection.engine import DetectionEngine
 from backend.services.event_service import ingest_events, list_events
 
@@ -52,3 +55,29 @@ def detection_stats() -> DetectionStats:
     detections = DetectionEngine.list_detections(get_settings().database_path)
     counts = {}; [counts.__setitem__(d.severity, counts.get(d.severity, 0) + 1) for d in detections]
     return DetectionStats(total=len(detections), by_severity=counts, average_risk_score=round(sum(d.risk_score for d in detections) / len(detections), 2) if detections else 0)
+
+
+@router.post("/investigations/{detection_id}", response_model=InvestigationReport, tags=["investigations"])
+def start_investigation(detection_id: UUID) -> InvestigationReport:
+    detections = DetectionEngine.list_detections(get_settings().database_path)
+    alert = next((d for d in detections if d.detection_id == detection_id), None)
+    if not alert: raise HTTPException(status_code=404, detail="detection not found")
+    try: return InvestigationOrchestrator().investigate(alert, get_settings().database_path)
+    except ValueError as exc: raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/investigations/{incident_id}", response_model=InvestigationReport, tags=["investigations"])
+def get_investigation(incident_id: UUID) -> InvestigationReport:
+    report = InvestigationOrchestrator.get(incident_id, get_settings().database_path)
+    if not report: raise HTTPException(status_code=404, detail="investigation not found")
+    return report
+
+
+@router.get("/investigations/{incident_id}/timeline", tags=["investigations"])
+def get_timeline(incident_id: UUID) -> list[dict]:
+    report = get_investigation(incident_id); return report.event_timeline
+
+
+@router.get("/investigations/{incident_id}/agents", response_model=list[AgentFinding], tags=["investigations"])
+def get_agent_outputs(incident_id: UUID) -> list[AgentFinding]:
+    report = get_investigation(incident_id); return report.agent_findings

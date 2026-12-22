@@ -45,6 +45,16 @@ def list_events(database_path: Path, limit: int, offset: int, event_type: str | 
     return [_row_to_event(row) for row in rows], total
 
 
+def get_events_by_ids(database_path: Path, event_ids: list[UUID]) -> list[SecurityEvent]:
+    if not event_ids:
+        return []
+    placeholders = ",".join("?" for _ in event_ids)
+    with get_connection(database_path) as connection:
+        rows = connection.execute(f"SELECT * FROM security_events WHERE event_id IN ({placeholders})",
+                                  [str(event_id) for event_id in event_ids]).fetchall()
+    return [_row_to_event(row) for row in rows]
+
+
 def _row_to_event(row) -> SecurityEvent:
     return SecurityEvent(event_id=UUID(row["event_id"]), timestamp=datetime.fromisoformat(row["timestamp"]),
         source_ip=row["source_ip"], actor_id=row["actor_id"], event_type=row["event_type"],

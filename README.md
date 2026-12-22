@@ -59,3 +59,17 @@ API examples:
 curl -X POST http://127.0.0.1:8000/events -H "Content-Type: application/json" -d "[...]"
 curl "http://127.0.0.1:8000/events?limit=25&offset=0&severity=high"
 ```
+
+## Autonomous investigations
+
+Run detection first, then submit a high-risk detection ID to start the defensive, recommendation-only investigation workflow:
+
+```powershell
+curl -X POST http://127.0.0.1:8000/detections/run
+curl -X POST http://127.0.0.1:8000/investigations/{detection_id}
+curl http://127.0.0.1:8000/investigations/{incident_id}
+curl http://127.0.0.1:8000/investigations/{incident_id}/timeline
+curl http://127.0.0.1:8000/investigations/{incident_id}/agents
+```
+
+The triage, threat analyst, evidence, and response agents produce structured findings. The response agent only recommends actions; it never blocks addresses, changes accounts, executes commands, or contacts external systems. An optional explanation-provider interface is included, but the default is a deterministic local fallback and does not claim LLM usage.

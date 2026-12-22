@@ -38,6 +38,10 @@ CREATE TABLE IF NOT EXISTS model_metadata (
     model_name TEXT PRIMARY KEY, trained_at TEXT NOT NULL, sample_count INTEGER NOT NULL,
     threshold REAL NOT NULL, feature_names TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS investigations (
+    incident_id TEXT PRIMARY KEY, alert TEXT NOT NULL, report TEXT NOT NULL,
+    status TEXT NOT NULL, created_at TEXT NOT NULL
+);
 """
 
 
