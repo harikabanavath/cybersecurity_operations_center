@@ -147,39 +147,6 @@ $env:SOC_API_URL = "http://127.0.0.1:8000"
 streamlit run frontend/app.py
 ```
 
-## Screenshots and demonstration walkthrough
-
-Capture the following states from the running Streamlit dashboard and store them under `docs/screenshots/` using the suggested names.
-
-### 1. Generate 1,000 synthetic security events
-
-Run `python -m scripts.generate_events --count 1000`. The Overview page should show a non-zero event total and synthetic data mode, while Threat Monitoring shows the populated event feed.
-
-Suggested screenshot: `docs/screenshots/01-generated-events.png`
-
-### 2. Trigger a simulated brute-force incident
-
-Generate a correlated `multiple_failed_login_attempts` burst, then run `POST /detections/run`. The dashboard should show repeated failed authentication activity and a high-risk brute-force alert.
-
-Suggested screenshot: `docs/screenshots/02-bruteforce-alert.png`
-
-### 3. Show ML anomaly detection results
-
-Open Security Analytics to capture the ML anomaly score distribution and the visual distinction between rule detections and ML anomalies. The raw results are also available from `GET /detections/anomalies`.
-
-Suggested screenshot: `docs/screenshots/03-ml-anomalies.png`
-
-### 4. Run the four-agent investigation
-
-Open Incident Investigation, select the high-risk alert, and click Start investigation. Capture the triage, threat analyst, evidence, and response findings with confidence values and MITRE mapping.
-
-Suggested screenshot: `docs/screenshots/04-four-agent-investigation.png`
-
-### 5. Display the final incident report and recommendations
-
-Open Response Center to capture the persisted report status, prioritized recommendations, explanations, supporting evidence, and timeline.
-
-Suggested screenshot: `docs/screenshots/05-final-report.png`
 
 ## Testing
 
