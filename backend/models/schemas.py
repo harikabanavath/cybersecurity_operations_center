@@ -45,6 +45,30 @@ class IngestResponse(BaseModel):
     event_ids: list[UUID]
 
 
+class Detection(BaseModel):
+    detection_id: UUID
+    rule_name: str
+    event_ids: list[UUID]
+    severity: str
+    detection_timestamp: datetime
+    explanation: str
+    evidence: dict[str, Any]
+    anomaly_score: float | None = None
+    risk_score: float = Field(ge=0, le=100)
+    reasons: list[str] = []
+
+
+class DetectionRunResponse(BaseModel):
+    detections: list[Detection]
+    processed_events: int
+
+
+class DetectionStats(BaseModel):
+    total: int
+    by_severity: dict[str, int]
+    average_risk_score: float
+
+
 class IncidentCreate(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     severity: str = "medium"

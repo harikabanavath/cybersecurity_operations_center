@@ -29,6 +29,15 @@ CREATE TABLE IF NOT EXISTS incidents (
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS detections (
+    detection_id TEXT PRIMARY KEY, rule_name TEXT NOT NULL, event_ids TEXT NOT NULL,
+    severity TEXT NOT NULL, detection_timestamp TEXT NOT NULL, explanation TEXT NOT NULL,
+    evidence TEXT NOT NULL, anomaly_score REAL, risk_score REAL NOT NULL, reasons TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS model_metadata (
+    model_name TEXT PRIMARY KEY, trained_at TEXT NOT NULL, sample_count INTEGER NOT NULL,
+    threshold REAL NOT NULL, feature_names TEXT NOT NULL
+);
 """
 
 
